@@ -55,6 +55,14 @@ export function DataProvider({ children }) {
         setExpenses(prev => [newExpense, ...prev]); // Add to top
     };
 
+    const updateSale = (id, updatedData) => {
+        setSales(prev => prev.map(item => item.id === id ? { ...item, ...updatedData, price: parseFloat(updatedData.price) } : item));
+    };
+
+    const updateExpense = (id, updatedData) => {
+        setExpenses(prev => prev.map(item => item.id === id ? { ...item, ...updatedData, amount: parseFloat(updatedData.amount) } : item));
+    };
+
     const deleteSale = (id) => {
         const itemToDelete = sales.find(item => item.id === id);
         if (itemToDelete) {
@@ -106,6 +114,8 @@ export function DataProvider({ children }) {
             deletedItems,
             addSale,
             addExpense,
+            updateSale,
+            updateExpense,
             deleteSale,
             deleteExpense,
             permanentDelete,

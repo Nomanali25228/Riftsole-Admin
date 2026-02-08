@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, Trash2, ArrowUpRight, ArrowDownRight, Eye } from 'lucide-react';
+import { Plus, Trash2, ArrowUpRight, ArrowDownRight, Edit3 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useData } from '@/context/DataContext';
 import AddTransactionModal from '@/components/dashboard/AddTransactionModal';
@@ -29,6 +29,8 @@ export default function Dashboard() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [activeTab, setActiveTab] = useState('sales'); // 'sales' or 'expenses'
     const [selectedTransaction, setSelectedTransaction] = useState(null);
+    const [editItem, setEditItem] = useState(null);
+    const [editType, setEditType] = useState('sale');
 
     const formatCurrency = (val) => `Rs ${val.toLocaleString()}`;
 
@@ -43,9 +45,25 @@ export default function Dashboard() {
         item.category.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
+    const handleEdit = (item, type) => {
+        setEditItem(item);
+        setEditType(type);
+        setIsModalOpen(true);
+    };
+
+    const closePortal = () => {
+        setIsModalOpen(false);
+        setEditItem(null);
+    };
+
     return (
         <div className="space-y-6 max-w-5xl mx-auto px-1 md:px-0">
-            <AddTransactionModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+            <AddTransactionModal
+                isOpen={isModalOpen}
+                onClose={closePortal}
+                editItem={editItem}
+                type={editType}
+            />
             <TransactionDetailModal
                 isOpen={!!selectedTransaction}
                 onClose={() => setSelectedTransaction(null)}
@@ -60,7 +78,10 @@ export default function Dashboard() {
                     <p className="text-zinc-500 text-xs md:text-sm">Manage your sales and expenses simply.</p>
                 </div>
                 <button
-                    onClick={() => setIsModalOpen(true)}
+                    onClick={() => {
+                        setEditItem(null);
+                        setIsModalOpen(true);
+                    }}
                     className="flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 md:px-6 py-3 text-sm font-bold text-white shadow-lg shadow-red-500/30 transition-all hover:bg-red-700 hover:scale-105 active:scale-95"
                 >
                     <Plus className="h-5 w-5" />
@@ -133,15 +154,28 @@ export default function Dashboard() {
                                         <div className="text-right">
                                             <p className="font-bold text-green-600 text-sm md:text-base">{formatCurrency(sale.price)}</p>
                                         </div>
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                deleteSale(sale.id);
-                                            }}
-                                            className="p-2 text-zinc-400 hover:text-red-600 transition-colors md:opacity-0 md:group-hover:opacity-100"
-                                        >
-                                            <Trash2 className="h-4 w-4" />
-                                        </button>
+                                        <div className="flex items-center gap-1">
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleEdit(sale, 'sale');
+                                                }}
+                                                className="p-2 text-zinc-400 hover:text-blue-600 transition-colors md:opacity-0 md:group-hover:opacity-100"
+                                                title="Edit"
+                                            >
+                                                <Edit3 className="h-4 w-4" />
+                                            </button>
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    deleteSale(sale.id);
+                                                }}
+                                                className="p-2 text-zinc-400 hover:text-red-600 transition-colors md:opacity-0 md:group-hover:opacity-100"
+                                                title="Delete"
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </button>
+                                        </div>
                                     </div>
                                 ))
                             )}
@@ -179,15 +213,28 @@ export default function Dashboard() {
                                         <div className="text-right">
                                             <p className="font-bold text-red-600 text-sm md:text-base">{formatCurrency(expense.amount)}</p>
                                         </div>
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                deleteExpense(expense.id);
-                                            }}
-                                            className="p-2 text-zinc-400 hover:text-red-600 transition-colors md:opacity-0 md:group-hover:opacity-100"
-                                        >
-                                            <Trash2 className="h-4 w-4" />
-                                        </button>
+                                        <div className="flex items-center gap-1">
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleEdit(expense, 'expense');
+                                                }}
+                                                className="p-2 text-zinc-400 hover:text-blue-600 transition-colors md:opacity-0 md:group-hover:opacity-100"
+                                                title="Edit"
+                                            >
+                                                <Edit3 className="h-4 w-4" />
+                                            </button>
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    deleteExpense(expense.id);
+                                                }}
+                                                className="p-2 text-zinc-400 hover:text-red-600 transition-colors md:opacity-0 md:group-hover:opacity-100"
+                                                title="Delete"
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </button>
+                                        </div>
                                     </div>
                                 ))
                             )}
