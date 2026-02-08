@@ -14,8 +14,8 @@ export default function AddTransactionModal({ isOpen, onClose }) {
         productOrDesc: '',
         amount: '',
         category: 'General',
-        image: '', // URL or base64 placeholder
-        customCategory: '' // for Other
+        image: '',
+        customCategory: ''
     });
 
     const handleSubmit = (e) => {
@@ -23,10 +23,10 @@ export default function AddTransactionModal({ isOpen, onClose }) {
         if (activeTab === 'sale') {
             addSale({
                 date: formData.date,
-                product: formData.productOrDesc, // Description/Product Name
+                product: formData.productOrDesc,
                 price: parseFloat(formData.amount),
                 category: formData.category,
-                image: formData.image || '' // Optional for now
+                image: formData.image || ''
             });
         } else {
             const finalCategory = formData.category === 'Other' ? formData.customCategory : formData.category;
@@ -38,12 +38,10 @@ export default function AddTransactionModal({ isOpen, onClose }) {
             });
         }
         onClose();
-        // Reset minimal form data
         setFormData({ ...formData, productOrDesc: '', amount: '', image: '', customCategory: '' });
     };
 
     const handleImageChange = (e) => {
-        // Basic image upload handling to convert file to URL for display (DataURL)
         const file = e.target.files[0];
         if (file) {
             const reader = new FileReader();
@@ -57,88 +55,84 @@ export default function AddTransactionModal({ isOpen, onClose }) {
     return (
         <AnimatePresence>
             {isOpen && (
-                <>
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={onClose}
-                        className="fixed inset-0 z-50 bg-black/20 backdrop-blur-sm"
+                        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
                     />
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 20 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                        className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-6 shadow-xl ring-1 ring-zinc-100"
+                        className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white p-5 md:p-8 shadow-2xl"
                     >
                         <div className="mb-6 flex items-center justify-between">
-                            <h2 className="text-xl font-bold text-zinc-900">Add New Transaction</h2>
+                            <h2 className="text-xl font-bold text-zinc-900 leading-tight">Add New {activeTab === 'sale' ? 'Sale' : 'Expense'}</h2>
                             <button
                                 onClick={onClose}
-                                className="rounded-full p-2 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
+                                className="rounded-full p-2 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600 transition-colors"
                             >
-                                <X className="h-5 w-5" />
+                                <X className="h-6 w-6" />
                             </button>
                         </div>
 
-                        <div className="mb-6 flex rounded-xl bg-zinc-100 p-1">
+                        <div className="mb-6 flex rounded-2xl bg-zinc-100 p-1">
                             <button
                                 onClick={() => setActiveTab('sale')}
-                                className={`flex-1 rounded-lg py-2 text-sm font-semibold transition-all ${activeTab === 'sale'
-                                    ? 'bg-white text-green-600 shadow-sm'
-                                    : 'text-zinc-500 hover:text-zinc-700'
+                                className={`flex-1 rounded-xl py-2.5 text-xs md:text-sm font-bold transition-all ${activeTab === 'sale' ? 'bg-white text-green-600 shadow-sm' : 'text-zinc-500'
                                     }`}
                             >
                                 <div className="flex items-center justify-center gap-2">
                                     <DollarSign className="h-4 w-4" />
-                                    Add Sale
+                                    Sale
                                 </div>
                             </button>
                             <button
                                 onClick={() => setActiveTab('expense')}
-                                className={`flex-1 rounded-lg py-2 text-sm font-semibold transition-all ${activeTab === 'expense'
-                                    ? 'bg-white text-red-600 shadow-sm'
-                                    : 'text-zinc-500 hover:text-zinc-700'
+                                className={`flex-1 rounded-xl py-2.5 text-xs md:text-sm font-bold transition-all ${activeTab === 'expense' ? 'bg-white text-red-600 shadow-sm' : 'text-zinc-500'
                                     }`}
                             >
                                 <div className="flex items-center justify-center gap-2">
                                     <TrendingDown className="h-4 w-4" />
-                                    Add Expense
+                                    Expense
                                 </div>
                             </button>
                         </div>
 
-                        <form onSubmit={handleSubmit} className="space-y-4">
+                        <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
                             <div>
-                                <label className="mb-1 block text-sm font-medium text-zinc-700">Date</label>
+                                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-500">Date</label>
                                 <input
                                     type="date"
                                     required
                                     value={formData.date}
                                     onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                                    className="w-full rounded-xl border border-zinc-200 px-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
+                                    className="w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm outline-none transition-all focus:border-red-500 focus:bg-white focus:ring-4 focus:ring-red-500/10"
                                 />
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-sm font-medium text-zinc-700">
+                                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-500">
                                     {activeTab === 'sale' ? 'Product Name' : 'Description'}
                                 </label>
                                 <input
                                     type="text"
                                     required
-                                    placeholder={activeTab === 'sale' ? 'Enter product name...' : 'Enter expense description...'}
+                                    placeholder={activeTab === 'sale' ? 'e.g. Red Leather Shoes' : 'e.g. Office Rent'}
                                     value={formData.productOrDesc}
                                     onChange={(e) => setFormData({ ...formData, productOrDesc: e.target.value })}
-                                    className="w-full rounded-xl border border-zinc-200 px-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
+                                    className="w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm outline-none transition-all focus:border-red-500 focus:bg-white focus:ring-4 focus:ring-red-500/10"
                                 />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="mb-1 block text-sm font-medium text-zinc-700">Amount (PKR)</label>
+                                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-500">Amount (PKR)</label>
                                     <div className="relative">
-                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 font-medium">Rs</span>
+                                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 font-bold">Rs</span>
                                         <input
                                             type="number"
                                             required
@@ -146,17 +140,17 @@ export default function AddTransactionModal({ isOpen, onClose }) {
                                             step="0.01"
                                             value={formData.amount}
                                             onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-                                            className="w-full rounded-xl border border-zinc-200 pl-10 pr-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
+                                            className="w-full rounded-2xl border border-zinc-200 bg-zinc-50 pl-11 pr-4 py-3 text-sm font-bold text-zinc-900 outline-none transition-all focus:border-red-500 focus:bg-white focus:ring-4 focus:ring-red-500/10"
                                         />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="mb-1 block text-sm font-medium text-zinc-700">Category</label>
+                                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-500">Category</label>
                                     {activeTab === 'sale' ? (
                                         <input
                                             type="text"
-                                            placeholder="Enter category..."
-                                            className="w-full rounded-xl border border-zinc-200 px-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
+                                            placeholder="e.g. Footwear"
+                                            className="w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm outline-none transition-all focus:border-red-500 focus:bg-white focus:ring-4 focus:ring-red-500/10"
                                             value={formData.category}
                                             onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                                         />
@@ -164,7 +158,7 @@ export default function AddTransactionModal({ isOpen, onClose }) {
                                         <select
                                             value={formData.category}
                                             onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                                            className="w-full rounded-xl border border-zinc-200 px-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/10 bg-white"
+                                            className="w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm outline-none transition-all focus:border-red-500 focus:bg-white focus:ring-4 focus:ring-red-500/10"
                                         >
                                             <option value="Ads">Ads</option>
                                             <option value="Domains">Domains</option>
@@ -177,31 +171,31 @@ export default function AddTransactionModal({ isOpen, onClose }) {
 
                             {activeTab === 'expense' && formData.category === 'Other' && (
                                 <div>
-                                    <label className="mb-1 block text-sm font-medium text-zinc-700">Custom Category Name</label>
+                                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-500">Custom Category</label>
                                     <input
                                         type="text"
                                         required
                                         placeholder="Enter category name..."
                                         value={formData.customCategory}
                                         onChange={(e) => setFormData({ ...formData, customCategory: e.target.value })}
-                                        className="w-full rounded-xl border border-zinc-200 px-4 py-2.5 text-sm outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
+                                        className="w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm outline-none transition-all focus:border-red-500 focus:bg-white focus:ring-4 focus:ring-red-500/10"
                                     />
                                 </div>
                             )}
 
                             {activeTab === 'sale' && (
                                 <div>
-                                    <label className="mb-1 block text-sm font-medium text-zinc-700">Product Image</label>
-                                    <div className="flex items-center gap-2">
-                                        <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 bg-zinc-50 py-3 text-sm font-medium text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-700">
-                                            <ImageIcon className="h-4 w-4" />
-                                            {formData.image ? 'Change Image' : 'Upload Image'}
-                                            <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
-                                        </label>
-                                    </div>
+                                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-500">Product Image</label>
+                                    <label className="flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50 py-4 text-zinc-500 transition-all hover:bg-zinc-100 hover:text-zinc-700">
+                                        <ImageIcon className="h-6 w-6" />
+                                        <span className="text-xs font-medium">{formData.image ? 'Image Selected' : 'Tap to Upload Product Image'}</span>
+                                        <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+                                    </label>
                                     {formData.image && (
-                                        <div className="mt-2 h-20 w-20 overflow-hidden rounded-lg border border-zinc-200">
-                                            <img src={formData.image} alt="Preview" className="h-full w-full object-cover" />
+                                        <div className="mt-4 flex justify-center">
+                                            <div className="h-24 w-24 overflow-hidden rounded-2xl border-4 border-white shadow-lg shadow-zinc-200 ring-1 ring-zinc-100">
+                                                <img src={formData.image} alt="Preview" className="h-full w-full object-cover" />
+                                            </div>
                                         </div>
                                     )}
                                 </div>
@@ -209,16 +203,14 @@ export default function AddTransactionModal({ isOpen, onClose }) {
 
                             <button
                                 type="submit"
-                                className={`mt-6 w-full rounded-xl py-3 text-sm font-bold text-white shadow-lg transition-transform active:scale-[0.98] ${activeTab === 'sale'
-                                    ? 'bg-gradient-to-r from-green-600 to-green-500 shadow-green-500/20'
-                                    : 'bg-gradient-to-r from-red-600 to-red-500 shadow-red-500/20'
+                                className={`mt-4 w-full rounded-2xl py-4 text-sm font-bold text-white shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98] ${activeTab === 'sale' ? 'bg-green-600 shadow-green-500/20' : 'bg-red-600 shadow-red-500/20'
                                     }`}
                             >
-                                {activeTab === 'sale' ? 'Add Sale Record' : 'Add Expense Record'}
+                                Confirm {activeTab === 'sale' ? 'Sale' : 'Expense'}
                             </button>
                         </form>
                     </motion.div>
-                </>
+                </div>
             )}
         </AnimatePresence>
     );
